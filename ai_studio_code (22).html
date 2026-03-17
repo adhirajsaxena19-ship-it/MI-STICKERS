@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MISTICKERS | Pro Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); }
+        
+        /* Fix for Cart Visibility */
+        #cart-sidebar {
+            transition: transform 0.3s ease-in-out;
+            z-index: 100; /* Stays on top of everything */
+        }
+        .cart-open { transform: translateX(0) !important; }
+        .cart-closed { transform: translateX(100%); }
+
+        .is-added { 
+            background-color: #22c55e !important; 
+            color: white !important;
+            transform: scale(1.05);
+        }
+
+        @keyframes cartBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); color: #22c55e; }
+        }
+        .animate-bounce-custom { animation: cartBounce 0.5s ease; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900 overflow-x-hidden">
+
+    <!-- NAVIGATION -->
+    <nav class="gradient-bg p-4 text-white sticky top-0 z-50 shadow-xl">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-black tracking-tight cursor-pointer" onclick="showPage('shop')">MISTICKERS</h1>
+            <div class="flex items-center gap-4">
+                <button onclick="showPage('admin')" class="text-xs font-bold bg-white/20 px-3 py-2 rounded-lg hover:bg-white/30 transition uppercase tracking-widest">Admin</button>
+                <button onclick="toggleCart()" id="cart-btn-nav" class="bg-white text-indigo-600 px-5 py-2 rounded-full font-bold shadow-lg flex items-center gap-2 transform active:scale-95 transition">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-count">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SHOP PAGE -->
+    <main id="shop-page" class="container mx-auto p-6">
+        <div class="text-center mb-10">
+            <h2 class="text-4xl font-black text-slate-800">Premium Stickers 🔥</h2>
+            <p class="text-slate-500 mt-2">Customized & Live Stickers for you</p>
+        </div>
+        <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <!-- Stickers Loaded by JS -->
+        </div>
+    </main>
+
+    <!-- ADMIN PAGE -->
+    <section id="admin-page" class="container mx-auto p-6 hidden">
+        <!-- BACK BUTTON ARROW -->
+        <button onclick="showPage('shop')" class="mb-6 flex items-center gap-2 text-indigo-600 font-bold hover:text-indigo-800 transition">
+            <i class="fas fa-arrow-left"></i> Back to Shop
+        </button>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- ADD NEW -->
+            <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-200">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                    <i class="fas fa-plus-circle text-indigo-500"></i> Add New Sticker
+                </h3>
+                <div class="space-y-3">
+                    <input type="text" id="newName" placeholder="Sticker Name" class="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-400 outline-none">
+                    <input type="number" id="newPrice" placeholder="Price (₹)" class="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-400 outline-none">
+                    <input type="text" id="newImg" placeholder="Image Link (URL)" class="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-400 outline-none">
+                    <button onclick="addNewSticker()" class="w-full gradient-bg text-white font-bold py-3 rounded-xl shadow-lg hover:opacity-90 transition">Upload to Shop</button>
+                </div>
+            </div>
+
+            <!-- MANAGE PRICES -->
+            <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-200">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                    <i class="fas fa-edit text-orange-500"></i> Manage Prices
+                </h3>
+                <div id="admin-list" class="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+                    <!-- Editable items here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CART SIDEBAR (Fixed and Always Visible on Top when opened) -->
+    <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/50 z-[90] hidden opacity-0 transition-opacity duration-300"></div>
+    
+    <div id="cart-sidebar" class="fixed top-0 right-0 w-full max-w-md h-full bg-white shadow-2xl z-[100] cart-closed flex flex-col">
+        <div class="p-6 border-b flex justify-between items-center bg-slate-50">
+            <h2 class="text-2xl font-bold flex items-center gap-2">
+                <i class="fas fa-shopping-bag text-indigo-600"></i> Your Cart
+            </h2>
+            <button onclick="toggleCart()" class="text-3xl text-slate-400 hover:text-red-500">&times;</button>
+        </div>
+        
+        <div id="cart-items" class="flex-grow overflow-y-auto p-6 space-y-4">
+            <!-- Items added here -->
+        </div>
+
+        <div class="p-6 border-t bg-slate-50 space-y-4">
+            <div class="space-y-2">
+                <input type="text" id="custName" placeholder="Enter Your Full Name" class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <input type="tel" id="custPhone" placeholder="Enter Phone Number" class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            
+            <div class="flex justify-between text-xl font-bold border-t pt-4">
+                <span>Total Amount:</span>
+                <span class="text-indigo-600">₹<span id="cart-total">0</span></span>
+            </div>
+            
+            <button onclick="payNow()" class="w-full bg-green-500 text-white py-4 rounded-2xl font-black text-lg shadow-lg hover:bg-green-600 transition flex items-center justify-center gap-2">
+                <i class="fas fa-bolt"></i> PAY VIA UPI
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // CONFIG
+        const MY_UPI_ID = "YOUR_ID@upi"; // Change this to your UPI ID
+        
+        let inventory = [
+            { id: 1, name: "Live Neon Cat", price: 49, img: "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJueW9ueXNueXNueXNueXNueXNueXNueXNueXNueXNueXNueCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/3o72EX5QZ9N9d51dqo/giphy.gif" },
+            { id: 2, name: "Cool Sticker", price: 25, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_u_lF-XkC0_V9L_6H4Z-v6a0Zc9H6FpP6Xg&s" }
+        ];
+
+        let cart = [];
+
+        // RENDER SHOP
+        function renderShop() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = inventory.map(item => `
+                <div class="bg-white p-4 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition-all">
+                    <img src="${item.img}" class="h-32 mx-auto mb-4 rounded-lg object-contain">
+                    <h3 class="font-bold text-slate-700">${item.name}</h3>
+                    <p class="text-indigo-600 font-black">₹${item.price}</p>
+                    <button id="add-btn-${item.id}" onclick="addToCart(${item.id})" class="mt-3 w-full bg-slate-900 text-white py-2 rounded-xl text-sm font-bold transition-all transform active:scale-95">
+                        Add to Cart
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // ADD TO CART WITH PERSISTENT GREEN STATE
+        function addToCart(id) {
+            const item = inventory.find(p => p.id === id);
+            cart.push(item);
+            
+            const btn = document.getElementById(`add-btn-${id}`);
+            const cartBtnNav = document.getElementById('cart-btn-nav');
+            
+            btn.innerText = "Added! ✓";
+            btn.classList.add('is-added');
+            cartBtnNav.classList.add('animate-bounce-custom');
+
+            setTimeout(() => {
+                btn.innerText = "Add to Cart";
+                btn.classList.remove('is-added');
+                cartBtnNav.classList.remove('animate-bounce-custom');
+            }, 1500);
+
+            updateCartUI();
+        }
+
+        // TOGGLE CART SIDEBAR
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            
+            if(sidebar.classList.contains('cart-closed')) {
+                sidebar.classList.remove('cart-closed');
+                sidebar.classList.add('cart-open');
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.add('opacity-100'), 10);
+            } else {
+                sidebar.classList.add('cart-closed');
+                sidebar.classList.remove('cart-open');
+                overlay.classList.remove('opacity-100');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const container = document.getElementById('cart-items');
+            let total = 0;
+            
+            if(cart.length === 0) {
+                container.innerHTML = `<p class="text-center text-slate-400 mt-10">Your cart is empty</p>`;
+            } else {
+                container.innerHTML = cart.map((item, index) => {
+                    total += item.price;
+                    return `
+                        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <img src="${item.img}" class="w-10 h-10 object-contain">
+                                <span class="font-bold text-sm text-slate-700 truncate w-32">${item.name}</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="font-bold">₹${item.price}</span>
+                                <button onclick="removeFromCart(${index})" class="text-red-400 hover:text-red-600 font-bold text-xl px-2">&times;</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('cart-total').innerText = total;
+        }
+
+        function removeFromCart(i) {
+            cart.splice(i, 1);
+            updateCartUI();
+        }
+
+        // SHOW/HIDE PAGES
+        function showPage(p) { 
+            document.getElementById('shop-page').classList.toggle('hidden', p !== 'shop');
+            document.getElementById('admin-page').classList.toggle('hidden', p !== 'admin');
+            if(p === 'admin') renderAdminList();
+            window.scrollTo(0,0);
+        }
+
+        function renderAdminList() {
+            document.getElementById('admin-list').innerHTML = inventory.map(item => `
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-2xl border border-slate-200">
+                    <span class="text-sm font-bold truncate w-24">${item.name}</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-400 font-bold uppercase tracking-tighter">Price ₹</span>
+                        <input type="number" value="${item.price}" onchange="updatePrice(${item.id}, this.value)" class="w-16 p-1 border rounded font-bold text-indigo-600 focus:ring-1 focus:ring-indigo-400 outline-none text-center">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updatePrice(id, newP) {
+            const item = inventory.find(p => p.id === id);
+            if(item) {
+                item.price = parseInt(newP);
+                renderShop();
+                console.log("Price updated for " + item.name);
+            }
+        }
+
+        function addNewSticker() {
+            const n = document.getElementById('newName').value, p = document.getElementById('newPrice').value, i = document.getElementById('newImg').value;
+            if(n && p && i) {
+                inventory.push({ id: Date.now(), name: n, price: parseInt(p), img: i });
+                renderShop();
+                showPage('shop');
+                document.getElementById('newName').value = "";
+                document.getElementById('newPrice').value = "";
+                document.getElementById('newImg').value = "";
+            } else {
+                alert("Please fill all details!");
+            }
+        }
+
+        function payNow() {
+            const name = document.getElementById('custName').value, phone = document.getElementById('custPhone').value, total = document.getElementById('cart-total').innerText;
+            if(!name || !phone) return alert("Enter Name and Phone Number!");
+            if(cart.length === 0) return alert("Add some stickers first!");
+            
+            const upiLink = `upi://pay?pa=${MY_UPI_ID}&pn=MISTICKERS&am=${total}&cu=INR&tn=Order_By_${name}_${phone}`;
+            window.location.href = upiLink;
+        }
+
+        renderShop();
+    </script>
+</body>
+</html>
